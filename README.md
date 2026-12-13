@@ -2,9 +2,8 @@
 
 AI Lab course project: exam timetabling with Genetic Algorithms.
 
-**Status:** Phase 2. The problem specification, data, evaluation and the NumPy
-Genetic Algorithm are done. The DEAP version and the Greedy baseline are not
-implemented yet.
+**Status:** Phase 3. The problem specification, data, evaluation, NumPy GA and
+DEAP GA are done. The Greedy baseline is not implemented yet.
 
 ## Setup
 
@@ -12,7 +11,9 @@ implemented yet.
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m timetable.generator   # rewrites the files in data/
-.venv/bin/python -m timetable.run_ga      # five seeded GA runs
+.venv/bin/python -m timetable.run_ga      # five seeded NumPy GA runs
+.venv/bin/python -m timetable.run_ga_deap # five seeded DEAP GA runs
+.venv/bin/python -m timetable.compare     # writes results/comparison.md
 .venv/bin/python -m pytest
 ```
 
@@ -27,9 +28,12 @@ python3 -m venv .venv
 | `timetable/validation.py` | Instance checks and violation reports |
 | `timetable/ga.py` | NumPy Genetic Algorithm |
 | `timetable/run_ga.py` | Five-seed experiment |
+| `timetable/ga_deap.py`, `timetable/run_ga_deap.py` | The same GA and experiment with DEAP |
+| `timetable/compare.py` | NumPy vs DEAP summary |
 | `data/instance.json` | The one instance every method uses (seed 42) |
 | `data/feasibility_witness.json` | Proof of feasibility; not a solver input |
-| `results/ga_numpy.json` | Results and histories of the GA runs |
+| `results/ga_numpy.json`, `results/ga_deap.json` | Results and histories of the GA runs |
+| `results/comparison.md` | Side-by-side summary |
 
 ## Problem formulation
 
@@ -145,8 +149,12 @@ random admissible place, restart on a dead end). It is saved in
 | Seeds | 42, 43, 44, 45, 46 |
 
 Every new child is evaluated, even if it equals a parent, and elites are not
-re-evaluated: 80 + 200 * 78 = 15,680 evaluations per run. A DEAP version must
-follow the same rules to be comparable.
+re-evaluated: 80 + 200 * 78 = 15,680 evaluations per run.
+
+The DEAP version follows the same rules using `selTournament`, `cxUniform`,
+`mutUniformInt` and `selBest`, inside its own loop (`eaSimple` has no elitism
+and re-evaluates only changed children). DEAP draws from Python's `random`, so
+equal seed numbers give different searches. See `results/comparison.md`.
 
 ### Results
 
