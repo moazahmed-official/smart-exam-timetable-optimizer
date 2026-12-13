@@ -54,3 +54,7 @@ def test_live_run_is_labelled_and_saved_stays_available(app):
     app.sidebar.selectbox(key="seed").set_value(42).run()
     assert not app.exception
     assert any("same timetable as the saved" in c.value for c in app.caption)
+
+
+def test_operator_demonstrations_are_labelled_as_illustrative(app):
+    assert any("not a replay of a saved benchmark run" in i.value for i in app.info)

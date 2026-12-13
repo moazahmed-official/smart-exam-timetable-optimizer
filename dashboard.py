@@ -19,8 +19,11 @@ st.set_page_config(
 
 # Streamlit's theme has no setting for the space above the main column. If this
 # internal test id ever changes, only that spacing reverts to the default.
+# The "st-key-..." class is Streamlit's documented hook for a keyed container;
+# 768px is where Streamlit starts collapsing the sidebar.
 st.html(
-    "<style>[data-testid='stMainBlockContainer']{padding-top:3.5rem}</style>"
+    "<style>[data-testid='stMainBlockContainer']{padding-top:3.5rem}"
+    "@media (min-width:769px){.st-key-controls_hint{display:none}}</style>"
 )
 
 
@@ -107,6 +110,12 @@ with st.sidebar:
 # --- Header -------------------------------------------------------------------
 st.title("Smart Exam Timetable Optimizer")
 st.markdown("Genetic Algorithms for Intelligent Exam Scheduling")
+with st.container(key="controls_hint"):
+    st.info(
+        "Tap **»** at the top left to open **Controls**: algorithm, seed and "
+        "Run Optimizer.",
+        icon=":material/tune:",
+    )
 timetable_tab, comparison_tab, explain_tab = st.tabs(
     ["Timetable", "Algorithm Comparison", "How It Works"]
 )
@@ -206,8 +215,15 @@ with timetable_tab:
 # --- Comparison ---------------------------------------------------------------
 with comparison_tab:
     st.subheader("Saved benchmark results")
-    with st.container(border=True):
-        st.markdown("\n".join(f"- {s}" for s in data.conclusions(reports)))
+    insights = data.conclusions(reports)
+    for column, (headline, detail) in zip(st.columns(len(insights)), insights):
+        with column.container(border=True, height="stretch"):
+            st.markdown(f"**{headline}**")
+            st.caption(detail)
+    st.caption(
+        "One synthetic instance, five seeds per GA. The best possible penalty is "
+        "unknown, and no method is shown to be superior."
+    )
     st.html(views.table_html(data.comparison_table(reports)))
     st.caption(
         "GA columns show the median over five seeds, with the range in brackets. "
@@ -294,7 +310,19 @@ with explain_tab:
             f"above scores **({result.hard}, {result.soft})**."
         )
 
-    st.subheader("4. Tournament selection")
+    st.info(
+        "Sections 4–6 are **reproducible illustrative examples**, not a replay of "
+        "a saved benchmark run. They use the NumPy GA's real operators on a fixed "
+        "random sample. So that there is something to see, crossover is always "
+        "applied and mutation is repeated until a gene changes.",
+        icon=":material/science:",
+    )
+
+    def example_heading(title: str) -> None:
+        st.subheader(title)
+        st.badge("Illustrative example", icon=":material/science:", color="gray")
+
+    example_heading("4. Tournament selection")
     st.markdown(
         f"Draw {config['tournament_size']} timetables at random; the best one "
         "becomes a parent."
@@ -309,7 +337,7 @@ with explain_tab:
             else:
                 st.badge("Not chosen", color="gray")
 
-    st.subheader("5. Uniform crossover")
+    example_heading("5. Uniform crossover")
     st.markdown(
         f"With probability {config['crossover_probability']:.0%}, each gene "
         "position is swapped between the two parents with a 50% chance."
@@ -327,7 +355,7 @@ with explain_tab:
         )
     )
 
-    st.subheader("6. Mutation")
+    example_heading("6. Mutation")
     st.markdown(
         f"Each gene has a {config['mutation_probability']:.0%} chance of a new "
         "random value. Changed genes in this child are dark."

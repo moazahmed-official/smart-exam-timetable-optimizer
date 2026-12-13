@@ -110,5 +110,6 @@ def test_convergence_hides_soft_until_feasible(reports):
 def test_conclusions_follow_the_data(reports):
     changed = json.loads(json.dumps(reports))
     changed["greedy"]["best_soft"] = 50
-    assert "10 scored lower" in data.conclusions(changed)[1]
-    assert "0 scored lower" in data.conclusions(reports)[1]
+    assert len(data.conclusions(reports)) == 3
+    assert "10 of 10 GA runs scored lower" in data.conclusions(changed)[1][1]
+    assert "0 of 10 GA runs scored lower" in data.conclusions(reports)[1][1]

@@ -126,33 +126,47 @@ def convergence_frame(reports: dict, seed: int) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def conclusions(reports: dict) -> list[str]:
-    """Plain statements derived from the saved results."""
+def conclusions(reports: dict) -> list[tuple[str, str]]:
+    """Three short (headline, detail) insights derived from the saved results."""
     runs = runs_frame(reports)
     ga = runs[runs["method"] != "Greedy"]
     greedy = reports["greedy"]
-    statements = [
-        f"{int(ga['feasible'].sum())} of {len(ga)} saved GA runs produced a "
-        "timetable with no hard violations."
-    ]
-    if greedy["feasible"] and ga["feasible"].any():
+
+    valid, total = int(ga["feasible"].sum()), len(ga)
+    if valid == total and greedy["feasible"]:
+        feasibility = "All benchmark schedules are feasible"
+    else:
+        feasibility = "Not every benchmark schedule is feasible"
+    statements = [(
+        feasibility,
+        f"Zero hard violations in {valid} of {total} GA runs; Greedy "
+        + ("is also valid." if greedy["feasible"] else "found no valid timetable."),
+    )]
+
+    ratio = ga["seconds"].median() / greedy["runtime_seconds"]
+    soft = ga[ga["feasible"]]["soft"]
+    if greedy["feasible"] and len(soft):
         score = greedy["best_soft"]
-        soft = ga[ga["feasible"]]["soft"]
-        better, tied = int((soft < score).sum()), int((soft == score).sum())
-        statements.append(
-            f"Greedy scored a soft penalty of {score}. Of the GA runs, "
-            f"{better} scored lower, {tied} matched it and "
-            f"{len(soft) - better - tied} finished higher."
+        statements.append((
+            "Greedy is much faster on this instance" if ratio >= 10
+            else "Runtimes are close on this instance",
+            f"A median GA run took about {round(ratio, -1):.0f}× as long. Greedy "
+            f"scored {score}; {int((soft < score).sum())} of {len(soft)} GA runs "
+            f"scored lower and {int((soft == score).sum())} matched it.",
+        ))
+
+    feasible = ga[ga["feasible"]]
+    groups = [group["soft"] for _, group in feasible.groupby("method", sort=False)]
+    if len(groups) == 2:
+        overlap = max(g.min() for g in groups) <= min(g.max() for g in groups)
+        detail = " and ".join(
+            f"{method} {group['soft'].median():g} "
+            f"({group['soft'].min()}–{group['soft'].max()})"
+            for method, group in feasible.groupby("method", sort=False)
         )
-        ratio = ga["seconds"].median() / greedy["runtime_seconds"]
-        statements.append(
-            f"A typical GA run took about {round(ratio, -1):.0f} times as long "
-            "as the Greedy run."
-        )
-    elif not greedy["feasible"]:
-        statements.append("Greedy did not reach a feasible timetable.")
-    statements.append(
-        "This is one synthetic instance with five seeds per GA. The best "
-        "possible penalty is unknown, and no method is shown to be superior."
-    )
+        statements.append((
+            "Both GA implementations show similar quality" if overlap
+            else "The two GA implementations differ in quality",
+            f"Median soft penalty (range): {detail}.",
+        ))
     return statements
