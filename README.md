@@ -2,8 +2,19 @@
 
 AI Lab course project: exam timetabling with Genetic Algorithms.
 
-**Status:** Phase 4. The problem specification, data, evaluation, both GAs, the
-Greedy baseline and their comparison are done. There is no dashboard yet.
+**Status:** Phase 5. The problem, data, evaluation, both GAs, the Greedy
+baseline, their comparison and the dashboard are done.
+
+## Dashboard
+
+```bash
+.venv/bin/streamlit run dashboard.py
+```
+
+It opens at http://localhost:8501 and has three tabs: the timetable, the
+algorithm comparison and an explanation of the GA. Saved benchmark results are
+shown by default; **Run Optimizer** executes the selected algorithm without
+changing any saved file. Screenshots are in `results/screenshots/`.
 
 ## Setup
 
@@ -33,6 +44,8 @@ python3 -m venv .venv
 | `timetable/ga_deap.py`, `timetable/run_ga_deap.py` | The same GA and experiment with DEAP |
 | `timetable/greedy.py`, `timetable/run_greedy.py` | Greedy baseline |
 | `timetable/compare.py`, `timetable/plot.py` | Three-way table and convergence chart |
+| `dashboard.py`, `.streamlit/config.toml` | Streamlit dashboard and its theme |
+| `timetable/dashboard_data.py`, `timetable/dashboard_views.py` | Dashboard data and visuals |
 | `data/instance.json` | The one instance every method uses (seed 42) |
 | `data/feasibility_witness.json` | Proof of feasibility; not a solver input |
 | `results/ga_numpy.json`, `results/ga_deap.json` | Results and histories of the GA runs |

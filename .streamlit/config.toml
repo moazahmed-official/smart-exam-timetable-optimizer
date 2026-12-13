@@ -1,0 +1,30 @@
+[theme]
+base = "light"
+primaryColor = "#2563EB"
+backgroundColor = "#F8FAFC"
+secondaryBackgroundColor = "#EEF2F7"
+textColor = "#0F172A"
+borderColor = "#E2E8F0"
+linkColor = "#1D4ED8"
+baseRadius = "10px"
+showWidgetBorder = true
+baseFontSize = 16
+headingFontSizes = ["2.1rem", "1.35rem", "1.1rem"]
+headingFontWeights = [700, 650, 600]
+metricValueFontSize = "1.9rem"
+metricValueFontWeight = 650
+chartCategoricalColors = ["#2563EB", "#EA580C", "#475569", "#0F766E"]
+
+[theme.sidebar]
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F1F5F9"
+
+[server]
+# Only this computer can open the dashboard.
+address = "localhost"
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
