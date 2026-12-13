@@ -1,12 +1,17 @@
-# NumPy GA vs DEAP GA
+# NumPy GA vs DEAP GA vs Greedy
 
-| Measure | NumPy | DEAP |
-|---|---|---|
-| Feasibility rate | 5/5 | 5/5 |
-| Best soft penalty (feasible runs) | 2 | 2 |
-| Soft penalty, median (range) | 4 (2-4) | 2 (2-3) |
-| First feasible generation, median (range) | 21 (14-30) | 17 (13-27) |
-| Runtime in seconds, median (range) | 1.09 (1.09-1.10) | 1.12 (1.11-1.13) |
-| Evaluations per run | 15680 | 15680 |
+GA cells are the median over seeds 42-46, with the range in brackets.
 
-Five seeds per method. The two use different random generators, so equal seed numbers do not give equal searches. Small differences are not evidence that one implementation is better.
+| Measure | NumPy GA | DEAP GA | Greedy |
+|---|---|---|---|
+| Runs | 5 | 5 | 1 (deterministic) |
+| Feasible runs | 5/5 | 5/5 | 1/1 |
+| Hard violations | 0 (0-0) | 0 (0-0) | 0 |
+| Soft penalty | 4 (2-4) | 2 (2-3) | 2 |
+| Best soft penalty | 2 | 2 | 2 |
+| Runtime (seconds) | 1.094 (1.086-1.101) | 1.119 (1.113-1.130) | 0.002 |
+| Full timetables scored per run | 15680 | 15680 | 1 |
+| Single placements checked | - | - | 1080 |
+| First feasible generation | 21 (14-30) | 17 (13-27) | - |
+
+Scoring a full timetable and checking one placement are different amounts of work; do not compare those two rows with each other.

@@ -2,8 +2,8 @@
 
 AI Lab course project: exam timetabling with Genetic Algorithms.
 
-**Status:** Phase 3. The problem specification, data, evaluation, NumPy GA and
-DEAP GA are done. The Greedy baseline is not implemented yet.
+**Status:** Phase 4. The problem specification, data, evaluation, both GAs, the
+Greedy baseline and their comparison are done. There is no dashboard yet.
 
 ## Setup
 
@@ -13,7 +13,9 @@ python3 -m venv .venv
 .venv/bin/python -m timetable.generator   # rewrites the files in data/
 .venv/bin/python -m timetable.run_ga      # five seeded NumPy GA runs
 .venv/bin/python -m timetable.run_ga_deap # five seeded DEAP GA runs
+.venv/bin/python -m timetable.run_greedy  # the single Greedy run
 .venv/bin/python -m timetable.compare     # writes results/comparison.md
+.venv/bin/python -m timetable.plot        # writes results/convergence.png
 .venv/bin/python -m pytest
 ```
 
@@ -29,11 +31,14 @@ python3 -m venv .venv
 | `timetable/ga.py` | NumPy Genetic Algorithm |
 | `timetable/run_ga.py` | Five-seed experiment |
 | `timetable/ga_deap.py`, `timetable/run_ga_deap.py` | The same GA and experiment with DEAP |
-| `timetable/compare.py` | NumPy vs DEAP summary |
+| `timetable/greedy.py`, `timetable/run_greedy.py` | Greedy baseline |
+| `timetable/compare.py`, `timetable/plot.py` | Three-way table and convergence chart |
 | `data/instance.json` | The one instance every method uses (seed 42) |
 | `data/feasibility_witness.json` | Proof of feasibility; not a solver input |
 | `results/ga_numpy.json`, `results/ga_deap.json` | Results and histories of the GA runs |
-| `results/comparison.md` | Side-by-side summary |
+| `results/greedy.json` | Greedy timetable and counts |
+| `results/comparison.md`, `results/analysis.md` | Comparison table and notes |
+| `results/convergence.png` | GA convergence chart |
 
 ## Problem formulation
 
@@ -167,6 +172,16 @@ equal seed numbers give different searches. See `results/comparison.md`.
 | 46 | 0 | 4 | 21 |
 
 All five runs are feasible; each takes about 1.1 s on the development machine.
+
+## Greedy baseline
+
+1. Sort exams by enrolment, largest first; ties by exam id.
+2. For each exam check all 54 (slot, room) pairs and reject those with a small
+   room, an occupied room or a student conflict.
+3. Take the pair adding the least soft penalty: ties by slot, then room.
+4. If none is left, stop and report failure. There is no backtracking.
+
+See `results/analysis.md` for how it compares with the GAs.
 
 ## Design tradeoffs
 
